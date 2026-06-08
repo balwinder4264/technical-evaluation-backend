@@ -41,9 +41,7 @@ export interface FileStorage {
 
 @injectable()
 export class AppFileStorage implements FileStorage {
-    constructor(@inject(StorageBackendToken) private backend: StorageBackend) {
-        // console.log('TODO: implement AppFileStorage', this.backend);
-    }
+    constructor(@inject(StorageBackendToken) private backend: StorageBackend) {}
 
     public async uploadFile(
         fileStream: ReadableStream<Uint8Array> | ReadStream,
@@ -58,9 +56,6 @@ export class AppFileStorage implements FileStorage {
 
         const storeChunk = async (chunk: Buffer): Promise<void> => {
             const chunkKey = `file:${fileName}:chunk:${chunkIndex}`;
-
-            // console.log(`Uploading chunk ${chunkIndex}: ${chunk.length.toLocaleString()} bytes`);
-
             uploadedChunks.push(chunk);
 
             await this.backend.set(chunkKey, chunk);
@@ -83,8 +78,6 @@ export class AppFileStorage implements FileStorage {
         }
 
         const checksum = computeChecksum(Buffer.concat(uploadedChunks));
-
-        // console.log(`Upload complete: ${chunkIndex} chunks`);
         await this.backend.set(
             `file:${fileName}:manifest`,
             JSON.stringify({ fileName, chunkCount: chunkIndex, checksum })
@@ -108,7 +101,6 @@ export class AppFileStorage implements FileStorage {
             if (!chunk) {
                 throw new Error(`File ${fileName} is missing chunk ${chunkIndex}`);
             }
-            // console.log(`Downloading chunk ${chunkIndex}: ${chunk.length.toLocaleString()} bytes`);
 
             chunks.push(chunk);
         }
@@ -118,8 +110,6 @@ export class AppFileStorage implements FileStorage {
         if (actualChecksum !== manifest.checksum) {
             throw new Error(`Checksum mismatch for file ${fileName}`);
         }
-        // console.log(`Download complete: ${completeFile.length.toLocaleString()} bytes`);
-
         return completeFile;
     }
 
